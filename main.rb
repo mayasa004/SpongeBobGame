@@ -5,24 +5,25 @@ class TicTacToeWindow < Gosu::Window
   WIDTH  = 1100
   HEIGHT = 750
 
-  GRID_X = 236
-  GRID_Y = 99
-  CELL_W = 97
-  CELL_H = 95
-  PIECE_SIZE = 64.0
+  # --- FIXED GRID MATH FOR THE NEW WINDOW SIZE ---
+  GRID_X = 346
+  GRID_Y = 148
+  CELL_W = 142
+  CELL_H = 142
+  PIECE_SIZE = 100.0
 
   WINS_TO_FINISH = 3
   END_DELAY      = 80
   WIN_LINES = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]]
 
   LEVELS = [
-    { key: :easy,   label: "EASY",   y: 150, color: Gosu::Color.rgb(0, 200, 0) },
-    { key: :medium, label: "MEDIUM", y: 260, color: Gosu::Color.rgb(255, 200, 0) },
-    { key: :hard,   label: "HARD",   y: 370, color: Gosu::Color.rgb(200, 0, 0) }
+    { key: :easy,   label: "EASY",   y: 200, color: Gosu::Color.rgb(0, 200, 0) },
+    { key: :medium, label: "MEDIUM", y: 320, color: Gosu::Color.rgb(255, 200, 0) },
+    { key: :hard,   label: "HARD",   y: 440, color: Gosu::Color.rgb(200, 0, 0) }
   ]
-  LEVEL_BTN_X = 225
+  LEVEL_BTN_X = 400
   LEVEL_BTN_W = 300
-  LEVEL_BTN_H = 70
+  LEVEL_BTN_H = 80
 
   TITLE_MUSIC_FILE = "music_title.mp3"
   GAME_MUSIC_FILE  = "music_game.mp3"
@@ -30,9 +31,9 @@ class TicTacToeWindow < Gosu::Window
   MUSIC_TALK_VOLUME = 0.1
   MUSIC_FADE_STEP  = 0.03
 
-  MENU_SPONGEBOB_GROUND_Y = 385
+  MENU_SPONGEBOB_GROUND_Y = 550
 
-  BACK_BTN = [10, 5, 95, 35]
+  BACK_BTN = [20, 10, 100, 40]
 
   TALKER_IMAGE = "krabs.png"
   TALK_LINES = [
@@ -42,8 +43,8 @@ class TicTacToeWindow < Gosu::Window
     "Win #{WINS_TO_FINISH} rounds to finish the level. Now get to it, me boy, time is money!"
   ]
   TALK_SPEED = 0.5
-  BUBBLE   = [265, 75, 460, 205]
-  SKIP_BTN = [640, 455, 95, 35]
+  BUBBLE   = [400, 150, 600, 250]
+  SKIP_BTN = [950, 650, 120, 50]
   TALK_TEXT_COLOR = Gosu::Color.rgb(60, 35, 10)
 
   TEXT_SIZES = { title: 70, big: 50, small: 30, tiny: 24 }
@@ -70,16 +71,16 @@ class TicTacToeWindow < Gosu::Window
 
     if File.exist?("spongeboy.ttf")
       @font_name = "spongeboy.ttf"
-      @title_font = Gosu::Font.new(70, name: "spongeboy.ttf")
-      @font = Gosu::Font.new(50, name: "spongeboy.ttf")
-      @small_font = Gosu::Font.new(30, name: "spongeboy.ttf")
-      @tiny_font = Gosu::Font.new(24, name: "spongeboy.ttf")
+      @title_font = Gosu::Font.new(90, name: "spongeboy.ttf")
+      @font = Gosu::Font.new(60, name: "spongeboy.ttf")
+      @small_font = Gosu::Font.new(36, name: "spongeboy.ttf")
+      @tiny_font = Gosu::Font.new(28, name: "spongeboy.ttf")
     else
       @font_name = Gosu.default_font_name
-      @title_font = Gosu::Font.new(70, bold: true)
-      @font = Gosu::Font.new(50, bold: true)
-      @small_font = Gosu::Font.new(30)
-      @tiny_font = Gosu::Font.new(24)
+      @title_font = Gosu::Font.new(90, bold: true)
+      @font = Gosu::Font.new(60, bold: true)
+      @small_font = Gosu::Font.new(36)
+      @tiny_font = Gosu::Font.new(28)
     end
 
     @sponge_tex = build_sponge_texture
@@ -106,7 +107,7 @@ class TicTacToeWindow < Gosu::Window
 
     @pop_snd  = load_sample("pop.wav")
     @win_snd  = load_sample("win.wav")
-    @lose_snd = load_sample("lose.wav")
+    @lose_snd = load_sample("fail.wav")
     @draw_snd = load_sample("draw.wav")
 
     @talk_snds = [
@@ -452,13 +453,13 @@ class TicTacToeWindow < Gosu::Window
 
   def draw_menu
     if @title_logo
-      scale = 400.0 / @title_logo.width
+      scale = 600.0 / @title_logo.width
       w = @title_logo.width * scale
-      @title_logo.draw((WIDTH - w) / 2, 20, 2, scale, scale)
+      @title_logo.draw((WIDTH - w) / 2, 40, 2, scale, scale)
     end
 
     if @spongebob_img
-      scale = 250.0 / @spongebob_img.width
+      scale = 350.0 / @spongebob_img.width
       w = @spongebob_img.width * scale
       h = @spongebob_img.height * scale
       @spongebob_img.draw((WIDTH - w) / 2, MENU_SPONGEBOB_GROUND_Y - h, 1, scale, scale)
@@ -466,12 +467,12 @@ class TicTacToeWindow < Gosu::Window
 
     if @start_btn
       pulse_scale = 1.0 + (Math.sin(@global_timer * 0.1) * 0.05)
-      base_scale = 220.0 / @start_btn.width
+      base_scale = 300.0 / @start_btn.width
       final_scale = base_scale * pulse_scale
 
       w = @start_btn.width * final_scale
       x = (WIDTH - w) / 2
-      y = 400
+      y = 550
 
       @start_btn.draw(x, y, 3, final_scale, final_scale)
     end
@@ -495,7 +496,7 @@ class TicTacToeWindow < Gosu::Window
 
   def start_talk_line(index)
     @talk_index = index
-    @talk_wrapped = wrap_text(TALK_LINES[index], @tiny_font, BUBBLE[2] - 36)
+    @talk_wrapped = wrap_text(TALK_LINES[index], @tiny_font, BUBBLE[2] - 40)
     @talk_total = @talk_wrapped.sum { |l| l.length + 1 }
     @talk_chars = 0.0
 
@@ -515,16 +516,16 @@ class TicTacToeWindow < Gosu::Window
   end
 
   def draw_todo
-    sponge_text_centered("HOW TO PLAY", WIDTH / 2, 8, 2, :big)
+    sponge_text_centered("HOW TO PLAY", WIDTH / 2, 20, 2, :big)
 
     sx = sy = sw = sh = nil
     if @talker_img
-      scale = [230.0 / @talker_img.width, 300.0 / @talker_img.height].min
+      scale = [300.0 / @talker_img.width, 400.0 / @talker_img.height].min
       sw = @talker_img.width * scale
       sh = @talker_img.height * scale
-      hop = talking? ? -(Math.sin(@global_timer * 0.45).abs * 7) : 0
-      sx = 25
-      sy = HEIGHT - sh - 15 + hop
+      hop = talking? ? -(Math.sin(@global_timer * 0.45).abs * 10) : 0
+      sx = 50
+      sy = HEIGHT - sh - 20 + hop
       @talker_img.draw(sx, sy, 2, scale, scale)
     end
 
@@ -534,40 +535,40 @@ class TicTacToeWindow < Gosu::Window
 
     tip_x = sx ? sx + sw * 0.8 : bx - 20
     tip_y = sy ? [sy + sh * 0.25, by + bh + 20].max : by + bh + 20
-    draw_triangle(bx + 21, by + bh + 2, edge, bx + 84, by + bh + 2, edge, tip_x - 3, tip_y + 4, edge, 2)
-    draw_triangle(bx + 25, by + bh - 2, paper, bx + 80, by + bh - 2, paper, tip_x, tip_y, paper, 2.2)
+    draw_triangle(bx + 30, by + bh + 5, edge, bx + 100, by + bh + 5, edge, tip_x - 5, tip_y + 5, edge, 2)
+    draw_triangle(bx + 35, by + bh - 5, paper, bx + 95, by + bh - 5, paper, tip_x, tip_y, paper, 2.2)
 
-    draw_rect(bx - 4, by - 4, bw + 8, bh + 8, edge, 2)
+    draw_rect(bx - 5, by - 5, bw + 10, bh + 10, edge, 2)
     draw_rect(bx, by, bw, bh, paper, 2.1)
 
     remaining = @talk_chars.to_i
     @talk_wrapped.each_with_index do |line, i|
       break if remaining <= 0
-      @tiny_font.draw_text(line[0, remaining], bx + 18, by + 16 + i * 30, 3, 1.0, 1.0, TALK_TEXT_COLOR)
+      @tiny_font.draw_text(line[0, remaining], bx + 25, by + 25 + i * 36, 3, 1.0, 1.0, TALK_TEXT_COLOR)
       remaining -= line.length + 1
     end
 
     counter = "#{@talk_index + 1}/#{TALK_LINES.length}"
-    @tiny_font.draw_text(counter, bx + 18, by + bh - 32, 3, 0.8, 0.8, Gosu::Color.rgb(140, 120, 90))
+    @tiny_font.draw_text(counter, bx + 25, by + bh - 40, 3, 0.8, 0.8, Gosu::Color.rgb(140, 120, 90))
     if !talking? && (@global_timer / 20) % 2 == 0
-      ax = bx + bw - 34
-      ay = by + bh - 30
-      draw_triangle(ax, ay, edge, ax + 20, ay, edge, ax + 10, ay + 14, edge, 3)
+      ax = bx + bw - 45
+      ay = by + bh - 40
+      draw_triangle(ax, ay, edge, ax + 25, ay, edge, ax + 12, ay + 18, edge, 3)
     end
 
     unless talking?
       last = (@talk_index == TALK_LINES.length - 1)
-      sponge_text_centered(last ? "Click to play!" : "Click to continue", bx + bw / 2, 315, 2, :small, OUTLINE_DARK, :white)
+      sponge_text_centered(last ? "Click to play!" : "Click to continue", bx + bw / 2, 440, 2, :small, OUTLINE_DARK, :white)
     end
 
     kx, ky, kw, kh = SKIP_BTN
     hover = over_rect?(mouse_x, mouse_y, kx, ky, kw, kh)
     draw_rect(kx, ky, kw, kh, Gosu::Color.rgba(0, 0, 0, hover ? 170 : 110), 2)
-    plain_text_centered("SKIP", kx + kw / 2, ky + 4, 3, :tiny)
+    plain_text_centered("SKIP", kx + kw / 2, ky + 10, 3, :tiny)
   end
 
   def draw_level_select
-    sponge_text_centered("SELECT LEVEL", WIDTH / 2, 45, 2, :title)
+    sponge_text_centered("SELECT LEVEL", WIDTH / 2, 70, 2, :title)
 
     LEVELS.each do |lv|
       draw_rect(LEVEL_BTN_X, lv[:y], LEVEL_BTN_W, LEVEL_BTN_H, lv[:color], 3)
@@ -576,7 +577,7 @@ class TicTacToeWindow < Gosu::Window
         draw_rect(LEVEL_BTN_X, lv[:y], LEVEL_BTN_W, LEVEL_BTN_H, Gosu::Color.rgba(255, 255, 255, 80), 3)
       end
 
-      sponge_text_centered(lv[:label], LEVEL_BTN_X + LEVEL_BTN_W / 2, lv[:y] + 8, 4, :big, OUTLINE_DARK, :white)
+      sponge_text_centered(lv[:label], LEVEL_BTN_X + LEVEL_BTN_W / 2, lv[:y] + 12, 4, :big, OUTLINE_DARK, :white)
     end
   end
 
@@ -613,12 +614,12 @@ class TicTacToeWindow < Gosu::Window
 
     draw_win_line if @win_line
 
-    draw_rect(0, 0, WIDTH, 45, Gosu::Color.rgba(0, 0, 0, 150), 2)
+    draw_rect(0, 0, WIDTH, 60, Gosu::Color.rgba(0, 0, 0, 150), 2)
 
     bx, by, bw, bh = BACK_BTN
     hover = over_rect?(mouse_x, mouse_y, bx, by, bw, bh)
     draw_rect(bx, by, bw, bh, Gosu::Color.rgba(255, 255, 255, hover ? 110 : 60), 3)
-    plain_text_centered("MENU", bx + bw / 2, by + 3, 4, :tiny)
+    plain_text_centered("MENU", bx + bw / 2, by + 5, 4, :tiny)
 
     if @state == :ending
       case @result
@@ -634,11 +635,11 @@ class TicTacToeWindow < Gosu::Window
       tint = :red
     end
 
-    sponge_text_centered(msg, WIDTH / 2, 6, 3, :small, OUTLINE_DARK, tint)
+    sponge_text_centered(msg, WIDTH / 2, 10, 3, :small, OUTLINE_DARK, tint)
 
-    draw_rect(0, 455, WIDTH, 45, Gosu::Color.rgba(0, 0, 0, 150), 2)
+    draw_rect(0, HEIGHT - 60, WIDTH, 60, Gosu::Color.rgba(0, 0, 0, 150), 2)
     score = "Level: #{@level.to_s.upcase}   Finish: #{@level_wins}/#{WINS_TO_FINISH}   W:#{@total_wins}  L:#{@total_losses}  D:#{@total_draws}"
-    plain_text_centered(score, WIDTH / 2, 462, 3, :tiny)
+    plain_text_centered(score, WIDTH / 2, HEIGHT - 45, 3, :tiny)
   end
 
   def draw_win_line
@@ -678,24 +679,24 @@ class TicTacToeWindow < Gosu::Window
 
     draw_rect(0, 0, WIDTH, HEIGHT, Gosu::Color.rgba(0, 0, 20, RESULT_DIM_ALPHA), 1.5)
 
-    cx, cy, cw, ch = 75, 150, 600, 270
+    cx, cy, cw, ch = 150, 150, 800, 400
     draw_rect(cx, cy, cw, ch, Gosu::Color.rgba(10, 20, 55, RESULT_CARD_ALPHA), 2.1)
 
-    sponge_text_centered(text, WIDTH / 2, cy + 18, 3, :title, OUTLINE_DARK, tint)
+    sponge_text_centered(text, WIDTH / 2, cy + 30, 3, :title, OUTLINE_DARK, tint)
 
     chips = [["WINS", @total_wins, :green], ["LOSSES", @total_losses, :red], ["DRAWS", @total_draws, :blue]]
-    chip_w = 160
-    gap = 20
+    chip_w = 200
+    gap = 30
     start_x = (WIDTH - (chip_w * 3 + gap * 2)) / 2
     chips.each_with_index do |(label, value, color), i|
       x = start_x + i * (chip_w + gap)
-      draw_rect(x, cy + 118, chip_w, 68, RESULT_COLORS[color], 3)
-      plain_text_centered(label, x + chip_w / 2, cy + 121, 3.1, :tiny)
-      plain_text_centered(value.to_s, x + chip_w / 2, cy + 148, 3.1, :small)
+      draw_rect(x, cy + 160, chip_w, 90, RESULT_COLORS[color], 3)
+      plain_text_centered(label, x + chip_w / 2, cy + 165, 3.1, :tiny)
+      plain_text_centered(value.to_s, x + chip_w / 2, cy + 200, 3.1, :small)
     end
 
     alpha = (190 + 65 * Math.sin(@global_timer * 0.1)).to_i
-    plain_text_centered(subtitle, WIDTH / 2, cy + ch - 62, 3, :small, Gosu::Color.rgba(255, 255, 255, alpha))
+    plain_text_centered(subtitle, WIDTH / 2, cy + ch - 60, 3, :small, Gosu::Color.rgba(255, 255, 255, alpha))
   end
 
   def button_down(id)
@@ -797,9 +798,9 @@ class TicTacToeWindow < Gosu::Window
 
   def start_button_rect
     if @start_btn
-      w = 220.0
+      w = 300.0
       h = @start_btn.height * (w / @start_btn.width)
-      [(WIDTH - w) / 2, 400, w, h]
+      [(WIDTH - w) / 2, 550, w, h]
     else
       [150, 380, 450, 100]
     end
