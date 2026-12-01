@@ -2,8 +2,8 @@ require 'gosu'
 
 class TicTacToeWindow < Gosu::Window
 
-  WIDTH  = 750
-  HEIGHT = 500
+  WIDTH  = 1100
+  HEIGHT = 750
 
   GRID_X = 236
   GRID_Y = 99
@@ -65,7 +65,7 @@ class TicTacToeWindow < Gosu::Window
                      [3,1],[3,-1],[-3,1],[-3,-1],[1,3],[-1,3],[1,-3],[-1,-3]]
 
   def initialize
-    super WIDTH, HEIGHT
+    super WIDTH, HEIGHT, { resizable: true }
     self.caption = "SpongeBob Tic-Tac-Toe"
 
     if File.exist?("spongeboy.ttf")
@@ -87,9 +87,7 @@ class TicTacToeWindow < Gosu::Window
 
     @bg_image = load_image("bg.jpg")
     @spongebob_img = load_image("spongebob.png")
-
     @talker_img = load_image(TALKER_IMAGE) || @spongebob_img
-
     @win_img = load_image("win.jpg")
     @lose_img = load_image("lose.jpg")
     @draw_img = load_image("draw.jpg")
@@ -414,31 +412,41 @@ class TicTacToeWindow < Gosu::Window
   end
 
   def draw
-    in_game = (@state == :playing || @state == :ending)
+    scale_x = width.to_f / WIDTH
+    scale_y = height.to_f / HEIGHT
+    scale = [scale_x, scale_y].min
+    offset_x = (width - WIDTH * scale) / 2.0
+    offset_y = (height - HEIGHT * scale) / 2.0
 
-    if in_game && @game_bg
-      @game_bg.draw(0, 0, 0, WIDTH.to_f / @game_bg.width, HEIGHT.to_f / @game_bg.height)
-    elsif @bg_image
-      @bg_image.draw(0, 0, 0, WIDTH.to_f / @bg_image.width, HEIGHT.to_f / @bg_image.height)
-    else
-      draw_rect(0, 0, WIDTH, HEIGHT, Gosu::Color.rgb(0, 150, 255), 0)
-    end
+    translate(offset_x, offset_y) do
+      scale(scale, scale) do
+        in_game = (@state == :playing || @state == :ending)
 
-    case @state
-    when :menu         then draw_menu
-    when :todo         then draw_todo
-    when :level_select then draw_level_select
-    when :playing, :ending then draw_game
-    when :win
-      if @level_cleared
-        draw_end_screen(@win_img, "LEVEL CLEARED!", :green, "Click anywhere to return to Menu")
-      else
-        draw_end_screen(@win_img, "YOU WIN!", :green, "Click anywhere to play again")
+        if in_game && @game_bg
+          @game_bg.draw(0, 0, 0, WIDTH.to_f / @game_bg.width, HEIGHT.to_f / @game_bg.height)
+        elsif @bg_image
+          @bg_image.draw(0, 0, 0, WIDTH.to_f / @bg_image.width, HEIGHT.to_f / @bg_image.height)
+        else
+          draw_rect(0, 0, WIDTH, HEIGHT, Gosu::Color.rgb(0, 150, 255), 0)
+        end
+
+        case @state
+        when :menu         then draw_menu
+        when :todo         then draw_todo
+        when :level_select then draw_level_select
+        when :playing, :ending then draw_game
+        when :win
+          if @level_cleared
+            draw_end_screen(@win_img, "LEVEL CLEARED!", :green, "Click anywhere to return to Menu")
+          else
+            draw_end_screen(@win_img, "YOU WIN!", :green, "Click anywhere to play again")
+          end
+        when :lose
+          draw_end_screen(@lose_img, "YOU LOSE!", :red, "Click anywhere to try again")
+        when :draw
+          draw_end_screen(@draw_img, "IT'S A DRAW!", :orange, "Click anywhere to play again")
+        end
       end
-    when :lose
-      draw_end_screen(@lose_img, "YOU LOSE!", :red, "Click anywhere to try again")
-    when :draw
-      draw_end_screen(@draw_img, "IT'S A DRAW!", :orange, "Click anywhere to play again")
     end
   end
 
@@ -703,7 +711,16 @@ class TicTacToeWindow < Gosu::Window
     end
   end
 
-  def handle_mouse_click(x, y)
+  def handle_mouse_click(real_x, real_y)
+    scale_x = width.to_f / WIDTH
+    scale_y = height.to_f / HEIGHT
+    scale = [scale_x, scale_y].min
+    offset_x = (width - WIDTH * scale) / 2.0
+    offset_y = (height - HEIGHT * scale) / 2.0
+
+    x = (real_x - offset_x) / scale
+    y = (real_y - offset_y) / scale
+
     case @state
     when :menu
       rx, ry, rw, rh = start_button_rect
