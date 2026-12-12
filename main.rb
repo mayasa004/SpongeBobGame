@@ -5,7 +5,7 @@ class TicTacToeWindow < Gosu::Window
   WIDTH  = 1100
   HEIGHT = 750
 
-  # --- FIXED GRID MATH FOR THE NEW WINDOW SIZE ---
+  
   GRID_X = 346
   GRID_Y = 148
   CELL_W = 142
